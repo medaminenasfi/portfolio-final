@@ -1,0 +1,176 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { ArrowUpRight, ArrowLeft, Check, ArrowUpRight as LinkIcon, Menu, X } from 'lucide-react'
+import type { Project } from '@/lib/projects-data'
+
+export function ProjectDetail({ project, allProjects }: { project: Project; allProjects: Project[] }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const currentIndex = allProjects.findIndex((p) => p.slug === project.slug)
+  const prevProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null
+  const nextProject = currentIndex < allProjects.length - 1 ? allProjects[currentIndex + 1] : null
+
+  return (
+    <>
+      {/* ── Header (matching portfolio) ── */}
+      <header className="site-header">
+        <div className="wrap header-inner">
+          <Link className="logo" href="/#home" aria-label="Mohamed Amine Nasfi home">
+            MA<span>.</span>
+          </Link>
+          <button
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <span>{menuOpen ? 'Close' : 'Menu'}</span>
+            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
+          <nav className={`nav-links ${menuOpen ? 'open' : ''}`} id="main-navigation" aria-label="Main navigation">
+            {[['About', '/#about'], ['Experience', '/#experience'], ['Projects', '/#projects'], ['Skills', '/#skills'], ['Education', '/#education'], ['Contact', '/#contact']].map(([label, href]) => (
+              <Link href={href} key={label} onClick={() => setMenuOpen(false)}>{label}</Link>
+            ))}
+            <Link className="nav-hire" href="/#contact" onClick={() => setMenuOpen(false)}>
+              Hire me <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main style={{ paddingTop: 72 }}>
+        {/* ── Back bar ── */}
+        <div className="project-detail-back-bar">
+          <div className="wrap project-detail-back-inner">
+            <Link href="/#projects" className="text-link">
+              <ArrowLeft style={{ width: 15, height: 15 }} aria-hidden="true" />
+              Back to all projects
+            </Link>
+            <span className="project-detail-counter">
+              {project.number} / {String(allProjects.length).padStart(2, '0')}
+            </span>
+          </div>
+        </div>
+
+        {/* ── Hero art banner ── */}
+        <div className={`project-detail-hero project-detail-hero--${project.color}`}>
+          <div className="wrap project-detail-hero-inner">
+            <div className="project-detail-hero-art">
+              <span className="project-detail-art-number">{project.number} / {String(allProjects.length).padStart(2, '0')}</span>
+              <span className="project-detail-art-name">{project.name}<i>.</i></span>
+              <div className="project-art-lines" aria-hidden="true">
+                <span /><span /><span />
+              </div>
+              <span className="project-art-kind">{project.kind} development</span>
+            </div>
+            <div className="project-detail-hero-info">
+              <span className="project-kind">{project.kind}</span>
+              <h1 className="project-detail-title">{project.subtitle}</h1>
+              <p className="project-detail-desc">{project.description}</p>
+              <div className="project-detail-actions">
+                {project.demo && (
+                  <a className="button" href={project.demo} target="_blank" rel="noopener noreferrer">
+                    Live demo <LinkIcon aria-hidden="true" />
+                  </a>
+                )}
+                {project.github && (
+                  <a className="text-link" href={project.github} target="_blank" rel="noopener noreferrer">
+                    View source <ArrowUpRight aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Technologies ── */}
+        <section className="section project-detail-section">
+          <div className="wrap section-grid">
+            <div className="section-heading">
+              <span>01 / 03</span>
+              <h2>Tech stack</h2>
+            </div>
+            <div>
+              <p className="section-lead" style={{ marginBottom: 24 }}>Technologies used</p>
+              <div className="tech-chips">
+                {project.technologies.map((tech) => (
+                  <span key={tech}>{tech}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Features ── */}
+        <section className="section project-detail-section" style={{ background: '#eeede7' }}>
+          <div className="wrap section-grid">
+            <div className="section-heading">
+              <span>02 / 03</span>
+              <h2>Key features</h2>
+            </div>
+            <div>
+              <p className="section-lead" style={{ marginBottom: 0 }}>What it does</p>
+              <ul className="project-detail-features">
+                {project.features.map((f) => (
+                  <li key={f}>
+                    <Check aria-hidden="true" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Challenges ── */}
+        <section className="section project-detail-section" style={{ background: 'var(--ink)', color: 'var(--paper)' }}>
+          <div className="wrap section-grid">
+            <div className="section-heading" style={{ color: 'var(--paper)' }}>
+              <span style={{ color: '#b7b7ae' }}>03 / 03</span>
+              <h2>Challenges</h2>
+            </div>
+            <div>
+              <p className="section-lead" style={{ marginBottom: 24, color: 'var(--paper)' }}>Technical challenges</p>
+              <p style={{ color: '#c5c5bc', fontSize: 16, lineHeight: 1.8, maxWidth: '68ch' }}>{project.challenges}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Prev / Next navigation ── */}
+        <nav className="project-detail-nav" aria-label="Project navigation">
+          <div className="wrap project-detail-nav-inner">
+            {prevProject ? (
+              <Link href={`/projects/${prevProject.slug}`} className="project-nav-link project-nav-link--prev">
+                <ArrowLeft aria-hidden="true" />
+                <span>
+                  <small>Previous project</small>
+                  {prevProject.subtitle}
+                </span>
+              </Link>
+            ) : <div />}
+            {nextProject ? (
+              <Link href={`/projects/${nextProject.slug}`} className="project-nav-link project-nav-link--next">
+                <span>
+                  <small>Next project</small>
+                  {nextProject.subtitle}
+                </span>
+                <ArrowUpRight aria-hidden="true" />
+              </Link>
+            ) : <div />}
+          </div>
+        </nav>
+      </main>
+
+      {/* ── Footer (same as portfolio) ── */}
+      <footer className="site-footer">
+        <div className="wrap footer-inner">
+          <Link className="logo" href="/#home">MA<span>.</span></Link>
+          <span>Full-Stack Development · MERN Stack</span>
+          <span>© 2026 Mohamed Amine Nasfi. All rights reserved.</span>
+          <Link href="/#home" aria-label="Back to portfolio">Back to portfolio ↑</Link>
+        </div>
+      </footer>
+    </>
+  )
+}
