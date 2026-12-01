@@ -1,10 +1,8 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { projects } from '@/lib/projects-data'
+import { OWNER, SITE_URL } from '@/lib/site-config'
 import { ProjectDetail } from './project-detail'
-
-const SITE_URL = 'https://mohamedaminenasfi.dev'
-const FULL_NAME = 'Mohamed Amine Nasfi'
 
 export async function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }))
@@ -27,28 +25,28 @@ export async function generateMetadata({
     title,
     description,
     keywords: [
-      FULL_NAME,
+      OWNER.name,
       project.name,
       project.kind,
       ...project.technologies,
       'Portfolio',
       'Full-Stack Developer',
     ],
-    authors: [{ name: FULL_NAME, url: SITE_URL }],
-    creator: FULL_NAME,
+    authors: [{ name: OWNER.name, url: SITE_URL }],
+    creator: OWNER.name,
 
     openGraph: {
       type: 'article',
       locale: 'en_US',
       url,
-      siteName: `${FULL_NAME} — Portfolio`,
-      title: `${title} | ${FULL_NAME}`,
+      siteName: `${OWNER.name} — Portfolio`,
+      title: `${title} | ${OWNER.name}`,
       description,
     },
 
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | ${FULL_NAME}`,
+      title: `${title} | ${OWNER.name}`,
       description,
       creator: '@mohamedaminenasfi',
     },

@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, Mail, MapPin, Menu, Phone, X, ChevronDown } from 'lucide-react'
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, Copy, Mail, MapPin, Menu, Phone, X, ChevronDown } from 'lucide-react'
 import { projects, projectCounts } from '@/lib/projects-data'
+import { skillGroups, TechStackMarquee } from '@/components/tech-stack-marquee'
+import { OWNER, WEB3FORMS_KEY } from '@/lib/site-config'
 
 /* ─────────────────────────── helpers ─────────────────────────── */
 
@@ -52,15 +54,6 @@ const experience = [
   { date: '07 / 2024 — 08 / 2024', company: 'Tunisian Chemical Group', role: 'Web Developer', location: 'Tunisia', detail: 'Created an XML generator from Excel files, web forms, and SQL queries. Developed a user-friendly interface for data entry and XML conversion, and collaborated with the design team on UI/UX improvements.' },
 ]
 
-const skillGroups = [
-  { title: 'Frontend',      note: 'Building beautiful, interactive user interfaces.',       items: ['HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Redux', 'Tailwind CSS', 'Bootstrap', 'Leaflet.js'] },
-  { title: 'Backend',       note: 'Reliable APIs and application logic.',                   items: ['Node.js', 'Express.js', 'NestJS', 'REST APIs'] },
-  { title: 'Database',      note: 'Structured data for real products.',                     items: ['MongoDB', 'PostgreSQL'] },
-  { title: 'Mobile',        note: 'Cross-platform experiences.',                            items: ['Flutter', 'Dart'] },
-  { title: 'Tools & Design',note: 'From a clear interface to a clean delivery.',            items: ['Git', 'GitHub', 'UI/UX'] },
-  { title: 'DevOps & Cloud',note: 'Deployments with practical production foundations.',     items: ['VPS', 'Nginx', 'SSL'] },
-]
-
 const education = [
   { years: '2022 — 2025', name: "Bachelor's degree in Business Intelligence", place: 'Higher School of Applied Sciences and Technology · Gabes, Tunisia', detail: 'Graduated with honors in Business Information Systems, specialized in full-stack development.' },
   { years: '2021 — 2022', name: 'Scientific Baccalaureate', place: 'Abou Loubaba-Gabès High School · Gabes, Tunisia', detail: 'Completed scientific track with focus on mathematics and sciences.' },
@@ -77,9 +70,9 @@ const certifications = [
 ]
 
 const socialLinks = [
-  { label: 'GitHub',   href: 'https://github.com/MohamedAmineNasfi',          external: true },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mohamedaminenasfi', external: true },
-  { label: 'Upwork',   href: 'https://www.upwork.com/',                       external: true },
+  { label: 'GitHub',   href: OWNER.github,   external: true },
+  { label: 'LinkedIn', href: OWNER.linkedin, external: true },
+  { label: 'Upwork',   href: OWNER.upwork,   external: true },
 ]
 
 const PREVIEW_COUNT = 3
@@ -92,20 +85,23 @@ export function Portfolio() {
   const [menuOpen,      setMenuOpen]      = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [activeSkill,   setActiveSkill]   = useState(0)
-  const [prevSkill,     setPrevSkill]     = useState(0)
   const [skillAnim,     setSkillAnim]     = useState(false)
   const [projectFilter, setProjectFilter] = useState<'All' | 'Web' | 'Mobile' | 'Desktop'>('All')
   const [showAll,       setShowAll]       = useState(false)
-  const [formSent,      setFormSent]      = useState(false)
-  const [statsActive,   setStatsActive]   = useState(false)
+  const [formState,     setFormState]     = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [formError,     setFormError]     = useState('')
+  const [fallbackMailto, setFallbackMailto] = useState(`mailto:${OWNER.email}`)
+  const [copiedField,   setCopiedField]   = useState<'email' | 'phone' | null>(null)
+  const [statsInView,   setStatsInView]   = useState(false)
   const introDismissed = useRef(false)
   const statsRef = useRef<HTMLElement>(null)
 
-  /* ── Stat counters ── */
-  const clients     = useCountUp(2,   1200, statsActive)
-  const websites    = useCountUp(4,   1400, statsActive)
+  /* ── Stat counters (wait until intro lifts so animation isn't hidden) ── */
+  const statsActive  = statsInView && (!introVisible || introLeaving)
+  const clients      = useCountUp(4,   1200, statsActive)
+  const projectStat  = useCountUp(6,   1400, statsActive)
   const satisfaction = useCountUp(100, 1600, statsActive)
-  useOnceVisible(statsRef, useCallback(() => setStatsActive(true), []))
+  useOnceVisible(statsRef, useCallback(() => setStatsInView(true), []))
 
   /* ── Scroll spy ── */
   useEffect(() => {
@@ -129,10 +125,18 @@ export function Portfolio() {
     window.setTimeout(() => setIntroVisible(false), 800)
   }, [])
 
+  useEffect(() => {
+    if (!introVisible) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') dismissIntro()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [introVisible, dismissIntro])
+
   /* ── Skill tab with animation ── */
   const switchSkill = (index: number) => {
     if (index === activeSkill) return
-    setPrevSkill(activeSkill)
     setSkillAnim(false)
     // small pause so the exit plays, then set new tab
     requestAnimationFrame(() => {
@@ -151,13 +155,96 @@ export function Portfolio() {
   // reset show-all when filter changes
   useEffect(() => setShowAll(false), [projectFilter])
 
-  function submitContact(e: React.FormEvent<HTMLFormElement>) {
+  async function submitContact(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const form = new FormData(e.currentTarget)
-    const subject = encodeURIComponent(String(form.get('subject') || 'Portfolio enquiry'))
-    const body    = encodeURIComponent(`Name: ${form.get('name')}\nEmail: ${form.get('email')}\n\n${form.get('message')}`)
-    window.location.href = `mailto:medaminenasfy@gmail.com?subject=${subject}&body=${body}`
-    setFormSent(true)
+    if (formState === 'sending') return
+
+    const formEl = e.currentTarget
+    const rawForm = new FormData(formEl)
+    const name = String(rawForm.get('name') || '').trim()
+    const email = String(rawForm.get('email') || '').trim()
+    const subject = String(rawForm.get('subject') || '').trim() || 'Portfolio enquiry'
+    const message = String(rawForm.get('message') || '').trim()
+
+    const mailtoUrl = `mailto:${OWNER.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)}`
+    setFallbackMailto(mailtoUrl)
+    setFormError('')
+    setFormState('sending')
+
+    const controller = new AbortController()
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000)
+
+    try {
+      let res: Response
+
+      if (WEB3FORMS_KEY) {
+        const payload = new FormData()
+        payload.append('access_key', WEB3FORMS_KEY)
+        payload.append('name', name)
+        payload.append('email', email)
+        payload.append('subject', `[Portfolio] ${subject}`)
+        payload.append('message', message)
+        payload.append('from_name', `${name} (Portfolio)`)
+        payload.append('replyto', email)
+
+        res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          body: payload,
+          signal: controller.signal,
+        })
+      } else {
+        const endpoint =
+          process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ||
+          `https://formsubmit.co/ajax/${OWNER.email}`
+        const payload = new FormData()
+        payload.append('name', name)
+        payload.append('email', email)
+        payload.append('subject', subject)
+        payload.append('message', message)
+        payload.append('_subject', `[Portfolio] ${subject}`)
+        payload.append('_replyto', email)
+        payload.append('_template', 'table')
+
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: payload,
+          signal: controller.signal,
+        })
+      }
+
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || data.success === false || data.success === 'false') {
+        throw new Error(typeof data.message === 'string' ? data.message : 'Mail service unavailable')
+      }
+
+      formEl.reset()
+      setFormState('sent')
+    } catch (err) {
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError'
+      setFormError(
+        isTimeout
+          ? 'Request timed out (8s).'
+          : err instanceof Error && err.message
+            ? err.message
+            : 'Could not send automatically.'
+      )
+      setFormState('error')
+    } finally {
+      window.clearTimeout(timeoutId)
+    }
+  }
+
+  async function copyContact(field: 'email' | 'phone', value: string) {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopiedField(field)
+      window.setTimeout(() => {
+        setCopiedField((prev) => (prev === field ? null : prev))
+      }, 2200)
+    } catch {
+      // Clipboard may be unavailable in restricted contexts
+    }
   }
 
   return (
@@ -233,9 +320,9 @@ export function Portfolio() {
             </div>
             <div className={`stat${statsActive ? ' stat--animated' : ''}`} style={{ '--delay': '0.15s' } as React.CSSProperties}>
               <strong className="stat-num">
-                {String(websites).padStart(2, '0')}<span>+</span>
+                {String(projectStat).padStart(2, '0')}<span>+</span>
               </strong>
-              <span>Websites</span>
+              <span>Projects</span>
             </div>
             <div className={`stat${statsActive ? ' stat--animated' : ''}`} style={{ '--delay': '0.3s' } as React.CSSProperties}>
               <strong className="stat-num">
@@ -298,7 +385,7 @@ export function Portfolio() {
           <div className="wrap">
             <div className="projects-heading">
               <SectionHeading number="03" title="All projects" />
-              <a className="text-link all-projects" href="mailto:medaminenasfy@gmail.com?subject=Portfolio%20project">
+              <a className="text-link all-projects" href="#contact">
                 Discuss a project <ArrowUpRight aria-hidden="true" />
               </a>
             </div>
@@ -399,12 +486,16 @@ export function Portfolio() {
                 aria-labelledby={`skill-tab-${activeSkill}`}
               >
                 <p>{skillGroups[activeSkill].note}</p>
+                <TechStackMarquee
+                  items={skillGroups[activeSkill].items}
+                  label={skillGroups[activeSkill].title}
+                />
                 <div className="skill-list">
                   {skillGroups[activeSkill].items.map((skill, i) => (
                     <div
                       className={`skill-item${skillAnim ? ' skill-item--in' : ''}`}
-                      key={skill}
-                      style={{ '--si': i } as React.CSSProperties}
+                      key={`${skillGroups[activeSkill].id}-${skill}`}
+                      style={{ '--si': Math.min(i, 12) } as React.CSSProperties}
                     >
                       <span>{String(i + 1).padStart(2, '0')}</span>
                       <strong>{skill}</strong>
@@ -458,14 +549,58 @@ export function Portfolio() {
                 <label>Email <span>*</span><input name="email" type="email" autoComplete="email" required placeholder="you@example.com" /></label>
                 <label className="form-wide">Subject<input name="subject" placeholder="What would you like to discuss?" /></label>
                 <label className="form-wide">Message <span>*</span><textarea name="message" required rows={4} placeholder="Tell me a little about your project..." /></label>
-                <button className="button form-wide" type="submit">
-                  {formSent ? 'Opening your email app…' : 'Send message'} <ArrowUpRight aria-hidden="true" />
-                </button>
+                <div className="form-wide contact-form-actions">
+                  <button className="button" type="submit" disabled={formState === 'sending'}>
+                    {formState === 'sending' ? 'Sending message…' : 'Send message'} <ArrowUpRight aria-hidden="true" />
+                  </button>
+                  {formState === 'sent' && (
+                    <p className="contact-status contact-status--ok" role="status">
+                      <Check aria-hidden="true" />
+                      Message sent to {OWNER.email}! I&apos;ll get back to you soon.
+                    </p>
+                  )}
+                  {formState === 'error' && (
+                    <p className="contact-status contact-status--err" role="alert">
+                      {formError || 'Could not send automatically.'}{' '}
+                      <a href={fallbackMailto}>Open your email app instead</a>.
+                    </p>
+                  )}
+                </div>
               </form>
               <div className="contact-details">
-                <a href="mailto:medaminenasfy@gmail.com"><Mail aria-hidden="true" /><span><small>Email</small>medaminenasfy@gmail.com</span><ArrowUpRight aria-hidden="true" /></a>
-                <a href="tel:+21627711810"><Phone aria-hidden="true" /><span><small>Phone</small>+216 27 711 810</span><ArrowUpRight aria-hidden="true" /></a>
-                <div><MapPin aria-hidden="true" /><span><small>Location</small>Gabes, Tunisia</span></div>
+                <div className="contact-detail-card">
+                  <a href={`mailto:${OWNER.email}`} className="contact-detail-main">
+                    <Mail aria-hidden="true" />
+                    <span><small>Email</small>{OWNER.email}</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="contact-copy-btn"
+                    onClick={() => copyContact('email', OWNER.email)}
+                    aria-label={`Copy ${OWNER.email}`}
+                    title={copiedField === 'email' ? 'Copied!' : 'Copy email'}
+                  >
+                    {copiedField === 'email' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                    <span>{copiedField === 'email' ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+                <div className="contact-detail-card">
+                  <a href={OWNER.phoneHref} className="contact-detail-main">
+                    <Phone aria-hidden="true" />
+                    <span><small>Phone</small>{OWNER.phone}</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="contact-copy-btn"
+                    onClick={() => copyContact('phone', OWNER.phone)}
+                    aria-label={`Copy ${OWNER.phone}`}
+                    title={copiedField === 'phone' ? 'Copied!' : 'Copy phone'}
+                  >
+                    {copiedField === 'phone' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                    <span>{copiedField === 'phone' ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+                <div><MapPin aria-hidden="true" /><span><small>Location</small>{OWNER.location}</span></div>
               </div>
               <div className="social-row">
                 <span>Connect with me</span>
@@ -487,7 +622,7 @@ export function Portfolio() {
               <h2>Have an idea?<br /><span>Let&apos;s make it real.</span></h2>
               <p>MERN stack · Next.js · Node.js · Express.js · Flutter</p>
             </div>
-            <a className="availability-cta" href="https://www.upwork.com/" target="_blank" rel="noopener noreferrer">
+            <a className="availability-cta" href={OWNER.upwork} target="_blank" rel="noopener noreferrer">
               Hire me on Upwork <ArrowUpRight aria-hidden="true" />
             </a>
           </div>
