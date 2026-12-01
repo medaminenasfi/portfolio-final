@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, Copy, Mail, MapPin, Menu, Phone, X, ChevronDown } from 'lucide-react'
 import { projects, projectCounts } from '@/lib/projects-data'
-import { skillGroups, TechStackMarquee } from '@/components/tech-stack-marquee'
+import { skillGroups, TechLogo, TechStackMarquee } from '@/components/tech-stack-marquee'
 import { OWNER, WEB3FORMS_KEY } from '@/lib/site-config'
 
 /* ─────────────────────────── helpers ─────────────────────────── */
@@ -60,6 +60,7 @@ const education = [
 ]
 
 const certifications = [
+  'Generative AI & Prompt Engineering for Enhanced Professional Productivity — Abdulla Al Ghurair Foundation & Fondation Tunisie (Oct 2026)',
   'French Certification — TCF TP (B2 Level)',
   'Web Development with HTML, CSS & JavaScript — Coursera',
   'Introduction to Java — Coursera',
@@ -473,9 +474,19 @@ export function Portfolio() {
                     id={`skill-tab-${index}`}
                     className={activeSkill === index ? 'selected' : ''}
                     onClick={() => switchSkill(index)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowRight') {
+                        e.preventDefault()
+                        switchSkill((index + 1) % skillGroups.length)
+                      } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault()
+                        switchSkill((index - 1 + skillGroups.length) % skillGroups.length)
+                      }
+                    }}
                     key={group.title}
                   >
                     {group.title}
+                    <span>{String(group.items.length).padStart(2, '0')}</span>
                   </button>
                 ))}
               </div>
@@ -495,9 +506,12 @@ export function Portfolio() {
                     <div
                       className={`skill-item${skillAnim ? ' skill-item--in' : ''}`}
                       key={`${skillGroups[activeSkill].id}-${skill}`}
-                      style={{ '--si': Math.min(i, 12) } as React.CSSProperties}
+                      style={{ '--si': i } as React.CSSProperties}
                     >
                       <span>{String(i + 1).padStart(2, '0')}</span>
+                      <span className="skill-item-logo">
+                        <TechLogo name={skill} />
+                      </span>
                       <strong>{skill}</strong>
                       <Check aria-hidden="true" />
                     </div>
