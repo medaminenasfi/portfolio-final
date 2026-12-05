@@ -5,10 +5,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, Copy, Mail, MapPin, Menu, Phone, X, ChevronDown } from 'lucide-react'
 import { projects, projectCounts } from '@/lib/projects-data'
 import { skillGroups, TechLogo, TechStackMarquee } from '@/components/tech-stack-marquee'
-import { OWNER, WEB3FORMS_KEY } from '@/lib/site-config'
+import { OWNER } from '@/lib/site-config'
 import { useLang } from '@/lib/i18n'
 import { localizeProject } from '@/lib/project-i18n'
 import { LangSwitcher } from '@/components/lang-switcher'
+import { ServiceInquiry } from '@/components/service-inquiry'
+import { submitContactForm } from '@/lib/contact-submit'
 
 /* ─────────────────────────── helpers ─────────────────────────── */
 
@@ -66,6 +68,7 @@ export function Portfolio() {
   const [activeSkill,   setActiveSkill]   = useState(0)
   const [skillAnim,     setSkillAnim]     = useState(false)
   const [projectFilter, setProjectFilter] = useState<'All' | 'Web' | 'Mobile' | 'Desktop'>('All')
+  const [servicePick,    setServicePick]    = useState('')
   const [showAll,       setShowAll]       = useState(false)
   const [formState,     setFormState]     = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [formError,     setFormError]     = useState('')
@@ -181,53 +184,8 @@ export function Portfolio() {
     setFormError('')
     setFormState('sending')
 
-    const controller = new AbortController()
-    const timeoutId = window.setTimeout(() => controller.abort(), 8000)
-
     try {
-      let res: Response
-
-      if (WEB3FORMS_KEY) {
-        const payload = new FormData()
-        payload.append('access_key', WEB3FORMS_KEY)
-        payload.append('name', name)
-        payload.append('email', email)
-        payload.append('subject', `[Portfolio] ${subject}`)
-        payload.append('message', message)
-        payload.append('from_name', `${name} (Portfolio)`)
-        payload.append('replyto', email)
-
-        res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          body: payload,
-          signal: controller.signal,
-        })
-      } else {
-        const endpoint =
-          process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ||
-          `https://formsubmit.co/ajax/${OWNER.email}`
-        const payload = new FormData()
-        payload.append('name', name)
-        payload.append('email', email)
-        payload.append('subject', subject)
-        payload.append('message', message)
-        payload.append('_subject', `[Portfolio] ${subject}`)
-        payload.append('_replyto', email)
-        payload.append('_template', 'table')
-
-        res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: payload,
-          signal: controller.signal,
-        })
-      }
-
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok || data.success === false || data.success === 'false') {
-        throw new Error(typeof data.message === 'string' ? data.message : 'Mail service unavailable')
-      }
-
+      await submitContactForm({ name, email, subject, message })
       formEl.reset()
       setFormState('sent')
     } catch (err) {
@@ -240,8 +198,6 @@ export function Portfolio() {
             : 'Could not send automatically.'
       )
       setFormState('error')
-    } finally {
-      window.clearTimeout(timeoutId)
     }
   }
 
@@ -288,8 +244,11 @@ export function Portfolio() {
               [t.nav.experience, 'experience'],
               [t.nav.projects, 'projects'],
               [t.nav.skills, 'skills'],
+              [t.nav.services, 'services'],
+              [t.nav.process, 'process'],
               [t.nav.education, 'education'],
               [t.nav.contact, 'contact'],
+              [t.nav.faq, 'faq'],
             ].map(([label, id]) => (
               <a className={activeSection === id ? 'active' : ''} href={`#${id}`} key={id} onClick={() => setMenuOpen(false)}>{label}</a>
             ))}
@@ -551,6 +510,66 @@ export function Portfolio() {
           </div>
         </section>
 
+        {/* ── Services ── */}
+        <section className="section services-section" id="services">
+          <div className="wrap section-grid">
+            <SectionHeading number={t.services.number} title={t.services.title} />
+            <div className="services-content">
+              <p className="section-lead reveal">{t.services.lead}</p>
+              <div className="services-grid">
+                {t.services.items.map((service, i) => (
+                  <article
+                    className="service-card reveal"
+                    key={service.title}
+                    style={{ '--reveal-delay': `${i * 0.06}s` } as React.CSSProperties}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={servicePick === service.title}
+                    onClick={() => {
+                      setServicePick(service.title)
+                      document.getElementById('service-inquiry')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        setServicePick(service.title)
+                        document.getElementById('service-inquiry')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                      }
+                    }}
+                  >
+                    <span className="service-num">{String(i + 1).padStart(2, '0')}</span>
+                    <h3>{service.title}</h3>
+                    <p>{service.desc}</p>
+                  </article>
+                ))}
+              </div>
+              <p className="services-hint reveal">{t.services.clickHint}</p>
+              <ServiceInquiry selectedService={servicePick} />
+            </div>
+          </div>
+        </section>
+
+        {/* ── Process ── */}
+        <section className="section process-section" id="process">
+          <div className="wrap section-grid">
+            <SectionHeading number={t.process.number} title={t.process.title} />
+            <div className="process-content">
+              <p className="section-lead reveal">{t.process.lead}</p>
+              <ol className="process-steps">
+                {t.process.steps.map((step, i) => (
+                  <li className="process-step reveal" key={step.title} style={{ '--reveal-delay': `${i * 0.08}s` } as React.CSSProperties}>
+                    <span className="process-step-num">{String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                      <h3>{step.title}</h3>
+                      <p>{step.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
         {/* ── Education ── */}
         <section className="section education-section" id="education">
           <div className="wrap section-grid">
@@ -658,6 +677,27 @@ export function Portfolio() {
           </div>
         </section>
 
+        {/* ── FAQ ── */}
+        <section className="section faq-section" id="faq">
+          <div className="wrap section-grid">
+            <SectionHeading number={t.faq.number} title={t.faq.title} />
+            <div className="faq-content">
+              <p className="section-lead reveal">{t.faq.lead}</p>
+              <div className="faq-list">
+                {t.faq.items.map((item, i) => (
+                  <details className="faq-item reveal" key={item.q} style={{ '--reveal-delay': `${i * 0.05}s` } as React.CSSProperties}>
+                    <summary>
+                      {item.q}
+                      <ChevronDown aria-hidden="true" />
+                    </summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ── Availability CTA ── */}
         <section className="availability-band">
           <div className="wrap availability-inner reveal">
@@ -688,7 +728,7 @@ export function Portfolio() {
 function SectionHeading({ number, title }: { number: string; title: string }) {
   return (
     <div className="section-heading reveal">
-      <span>{number} / 06</span>
+      <span>{number} / 09</span>
       <h2>{title}</h2>
     </div>
   )
