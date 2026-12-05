@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, ArrowLeft, Check, ArrowUpRight as LinkIcon, Menu, X } from 'lucide-react'
 import type { Project } from '@/lib/projects-data'
@@ -39,7 +40,7 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
         </div>
       </header>
 
-      <main style={{ paddingTop: 72 }}>
+      <main id="main-content" style={{ paddingTop: 72 }}>
         {/* ── Back bar ── */}
         <div className="project-detail-back-bar">
           <div className="wrap project-detail-back-inner">
@@ -83,6 +84,24 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
             </div>
           </div>
         </div>
+
+        {/* ── Preview screenshot ── */}
+        {project.image && (
+          <section className="project-detail-preview">
+            <div className="wrap">
+              <div className="project-detail-shot">
+                <Image
+                  src={project.image}
+                  alt={`${project.name} — ${project.subtitle} screenshot`}
+                  fill
+                  sizes="(max-width: 1304px) 100vw, 1240px"
+                  style={{ objectFit: 'cover' }}
+                  priority
+                />
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ── Technologies ── */}
         <section className="section project-detail-section">
@@ -166,7 +185,7 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
       <footer className="site-footer">
         <div className="wrap footer-inner">
           <Link className="logo" href="/#home">MA<span>.</span></Link>
-          <span>Full-Stack Development · MERN Stack</span>
+          <span>Full-Stack Development · Web &amp; Mobile Applications</span>
           <span>© 2026 Mohamed Amine Nasfi. All rights reserved.</span>
           <Link href="/#home" aria-label="Back to portfolio">Back to portfolio ↑</Link>
         </div>

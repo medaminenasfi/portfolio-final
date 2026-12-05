@@ -12,6 +12,7 @@ export interface Project {
   color: ProjectColor
   features: string[]
   challenges: string
+  image?: string
   github?: string
   demo?: string
 }
@@ -67,12 +68,12 @@ export const projects: Project[] = [
   },
   {
     slug: 'eventify-mobile',
-    name: 'Eventify',
-    subtitle: 'Cross-Platform Mobile App',
+    name: 'Eventify Mobile',
+    subtitle: 'Cross-Platform Event Booking Application',
     kind: 'Mobile',
     number: '03',
     description:
-      'A cross-platform Flutter app connected to the Eventify REST API. Users can discover events, select tickets, use secure Stripe checkout, and manage bookings through the same backend as the web admin dashboard.',
+      'A cross-platform mobile application extending the Eventify ecosystem, giving users access to event discovery and ticket booking through a mobile interface. Features event browsing, ticket selection, secure Stripe payment, booking and profile management, all connected to the shared Eventify backend API.',
     technologies: ['Flutter', 'Dart', 'REST API', 'Stripe', 'Material Design'],
     color: 'coral',
     features: [
@@ -120,7 +121,7 @@ export const projects: Project[] = [
     kind: 'Web',
     number: '05',
     description:
-      'A scalable real-estate investment platform connecting investors with high-return rental opportunities in Tunisia. Features investor onboarding, dynamic forms, lead management, and an admin dashboard.',
+      'A real-estate investment platform connecting investors with rental investment opportunities in Tunisia. Features investor-facing pages, profiles, investment journals, community features, lead management, and an admin dashboard — deployed to production on a Linux VPS with Nginx, SSL, and automated property-data scraping workflows.',
     technologies: ['Next.js', 'React', 'Node.js', 'MongoDB', 'Nginx', 'VPS', 'SSL'],
     color: 'blue',
     features: [
@@ -142,7 +143,7 @@ export const projects: Project[] = [
     kind: 'Web',
     number: '06',
     description:
-      'The official website for AIS, exclusive OSSTEM Implant representative in Tunisia. A full-stack medical platform with product catalog, quote-request system, and admin-ready architecture.',
+      'The official website for AIS, exclusive OSSTEM Implant representative in Tunisia — a professional digital presence for a specialized dental and medical equipment business. Includes a product catalog covering dental implants, digital solutions, and equipment, integrated technical and scientific product information, and product discovery, quotation, and contact workflows.',
     technologies: ['Next.js', 'React', 'Node.js', 'MongoDB', 'Tailwind CSS'],
     color: 'coral',
     features: [
@@ -160,11 +161,11 @@ export const projects: Project[] = [
   {
     slug: 'real-estate-landing',
     name: 'Real Estate',
-    subtitle: 'Real Estate SaaS Landing Page',
+    subtitle: 'Syndik — Property Management Website',
     kind: 'Web',
     number: '07',
     description:
-      'A modern SaaS landing page for a real-estate management platform (Syndik), focused on conversion, clean UI/UX, reusable components, and responsive design.',
+      'A modern website for Syndik, a property management service provider — focused on conversion, clear service communication, reusable components, SEO-friendly content, and responsive design.',
     technologies: ['Next.js', 'React', 'Tailwind CSS'],
     color: 'butter',
     features: [

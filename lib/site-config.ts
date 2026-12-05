@@ -10,8 +10,8 @@ export const OWNER = {
   email: 'medaminenasfy@gmail.com',
   phone: '+216 27 711 810',
   phoneHref: 'tel:+21627711810',
-  location: 'Gabes, Tunisia',
+  location: 'Tunisia',
   github: 'https://github.com/medaminenasfi',
-  linkedin: 'https://www.linkedin.com/in/mohamedaminenasfi',
+  linkedin: 'https://www.linkedin.com/in/mohamed-amine-nasfi',
   upwork: 'https://www.upwork.com/',
 } as const

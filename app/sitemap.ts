@@ -19,6 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 1,
     },
+    {
+      url: `${SITE_URL}/projects`,
+      lastModified: new Date('2026-12-01'),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
     ...projectEntries,
   ]
 }

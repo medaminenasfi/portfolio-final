@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from 'next'
 import { OWNER, SITE_URL } from '@/lib/site-config'
 import './globals.css'
 
-const TITLE = `${OWNER.name} — Full-Stack Developer`
+const TITLE = `${OWNER.name} — Full-Stack Developer & Mobile App Developer`
 const DESCRIPTION =
-  'Full-Stack Developer specializing in the MERN stack and Flutter. Building responsive web apps, cross-platform mobile apps, and scalable APIs. Available for freelance projects.'
+  'Full-Stack Developer & Mobile App Developer building scalable web platforms and cross-platform mobile applications — from concept to production. Available for freelance projects.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -16,7 +16,9 @@ export const metadata: Metadata = {
   keywords: [
     OWNER.name,
     'Full-Stack Developer',
-    'MERN Stack',
+    'Mobile App Developer',
+    'Full-Stack Web Development',
+    'Web & Mobile Applications',
     'React',
     'Next.js',
     'Node.js',
@@ -87,6 +89,20 @@ export const metadata: Metadata = {
   },
 }
 
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: OWNER.name,
+  url: SITE_URL,
+  email: `mailto:${OWNER.email}`,
+  telephone: OWNER.phone,
+  address: { '@type': 'PostalAddress', addressCountry: 'TN', addressLocality: 'Tunisia' },
+  jobTitle: 'Full-Stack Developer & Mobile App Developer',
+  description: DESCRIPTION,
+  sameAs: [OWNER.github, OWNER.linkedin, OWNER.upwork],
+  alumniOf: { '@type': 'EducationalOrganization', name: 'Higher School of Applied Sciences and Technology (ESSAT)' },
+}
+
 export const viewport: Viewport = {
   colorScheme: 'light',
   themeColor: '#f4f3ef',
@@ -101,8 +117,15 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">{children}</body>
+    <html lang="en" data-scroll-behavior="smooth">
+      <body className="antialiased">
+        <a href="#main-content" className="skip-link">Skip to content</a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        {children}
+      </body>
     </html>
   )
 }

@@ -3,9 +3,9 @@ import { OWNER, SITE_URL } from '@/lib/site-config'
 import { Portfolio } from './portfolio'
 
 export const metadata: Metadata = {
-  title: `${OWNER.name} — Full-Stack Developer`,
+  title: `${OWNER.name} — Full-Stack Developer & Mobile App Developer`,
   description:
-    'Full-Stack Developer specializing in the MERN stack and Flutter. Building responsive web apps, cross-platform mobile apps, and scalable APIs. Available for freelance projects.',
+    'Full-Stack Developer & Mobile App Developer building scalable web platforms and cross-platform mobile applications — from concept to production. Available for freelance projects.',
   alternates: {
     canonical: SITE_URL,
   },

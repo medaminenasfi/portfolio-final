@@ -47,25 +47,25 @@ function useOnceVisible(ref: React.RefObject<HTMLElement | null>, onEnter: () =>
 /* ─────────────────────────── static data ─────────────────────── */
 
 const experience = [
-  { date: '02 / 2026', company: 'Freelance', role: 'Web Developer — Syndik', location: 'Remote', detail: 'Designed and developed a modern landing page for Syndik property management services. Built a responsive, mobile-first UI with clear service highlights and contact conversion sections, plus SEO-friendly content and performance improvements for fast load times and lead generation.' },
-  { date: '11 / 2025 — Present', company: 'Freelance', role: 'Full-Stack Web Developer — Club Rendement+', location: 'Remote', detail: 'Designed a real-estate investment platform for high-yield rental opportunities in Tunisia. Deployed the production stack on a VPS with Nginx reverse proxy, SSL, and automated property-data scraping; built the landing, investor profile, journal, and community, plus backend roles, leads, and admin features.' },
-  { date: '12 / 2025', company: 'Freelance', role: 'Full-Stack Web Developer — Advanced Implant Services (AIS)', location: 'Remote', detail: 'Designed the official website for AIS, exclusive OSSTEM Implant representative in Tunisia. Created a high-credibility medical experience and product catalog for implants, digital solutions, and equipment; integrated scientific and technical content from OSSTEM France and designed quote, contact, and product-discovery flows.' },
-  { date: '02 / 2025 — 06 / 2025', company: 'Laghazala du Désert', role: 'Full-Stack Developer — PFE Internship', location: 'Gabes, Tunisia', detail: 'Developed a web platform for managing eco-friendly hiking tours in Tunisia. Integrated Leaflet maps, weather filtering, reservations, and dedicated spaces for guides and artisans. Built with React.js, Node.js, Express.js, MongoDB, JWT, SSL, and Postman.' },
-  { date: '07 / 2024 — 08 / 2024', company: 'Tunisian Chemical Group', role: 'Web Developer', location: 'Tunisia', detail: 'Created an XML generator from Excel files, web forms, and SQL queries. Developed a user-friendly interface for data entry and XML conversion, and collaborated with the design team on UI/UX improvements.' },
+  { date: '02 / 2026', company: 'Freelance', role: 'Freelance Web Developer — Syndik', location: 'Remote', detail: 'Designed and developed a modern website for Syndik, a property management service provider. Delivered a responsive, mobile-first interface with structured service pages, conversion-focused contact sections, and performance and SEO improvements.' },
+  { date: '11 / 2025 — Present', company: 'Freelance', role: 'Freelance Full-Stack Developer — Club Rendement+', location: 'Remote', detail: 'Designed and developed a real-estate investment platform focused on rental investment opportunities in Tunisia. Built investor-facing pages, profiles, investment journals, and community features; implemented backend functionality for user roles, lead management, and administration; configured production infrastructure with Linux VPS, Nginx, SSL, and reverse proxy; and automated property-data collection and scraping workflows.' },
+  { date: '12 / 2025', company: 'Freelance', role: 'Freelance Full-Stack Developer — Advanced Implant Services (AIS)', location: 'Remote', detail: 'Designed and developed the official website for AIS, the exclusive representative of OSSTEM Implant in Tunisia. Created a professional digital presence for a specialized dental and medical equipment business, including a product catalog covering implants, digital solutions, and equipment, integrated technical and scientific product information, and designed product discovery, quotation, and contact workflows.' },
+  { date: '02 / 2025 — 06 / 2025', company: 'Laghazala du Désert', role: 'Full-Stack Developer — Graduation Project (PFE)', location: 'Gabes, Tunisia', detail: 'Developed a digital platform for managing and discovering eco-friendly hiking and tourism experiences across Tunisia. Built an interactive tourism platform with Leaflet.js maps, weather-based filtering, reservation functionality, dedicated interfaces for guides and local artisans, and authentication and backend services using JWT and REST APIs.' },
+  { date: '07 / 2024 — 08 / 2024', company: 'Tunisian Chemical Group', role: 'Web Developer Intern — GCT', location: 'Tunisia', detail: 'Contributed to the development of an internal tool designed to simplify data processing and XML generation. Developed an XML generation tool using Excel files, web forms, and SQL queries, built interfaces for data entry and automated XML conversion, and collaborated with the team on interface design, usability improvements, and streamlined data-entry workflows.' },
 ]
 
 const education = [
-  { years: '2022 — 2025', name: "Bachelor's degree in Business Intelligence", place: 'Higher School of Applied Sciences and Technology · Gabes, Tunisia', detail: 'Graduated with honors in Business Information Systems, specialized in full-stack development.' },
+  { years: '2022 — 2025', name: "Bachelor's Degree in Business Information Systems", place: 'Higher School of Applied Sciences and Technology (ESSAT) · Gabes, Tunisia', detail: 'Graduated with distinction, specializing in Business Information Systems, with a strong focus on software development and information systems.' },
   { years: '2021 — 2022', name: 'Scientific Baccalaureate', place: 'Abou Loubaba-Gabès High School · Gabes, Tunisia', detail: 'Completed scientific track with focus on mathematics and sciences.' },
 ]
 
 const certifications = [
-  'Generative AI & Prompt Engineering for Enhanced Professional Productivity — Abdulla Al Ghurair Foundation & Fondation Tunisie (Oct 2026)',
-  'French Certification — TCF TP (B2 Level)',
+  'Generative AI & Prompt Engineering for Enhanced Professional Productivity — Abdulla Al Ghurair Foundation & Fondation Tunisie (2026)',
+  'French Language Certification — TCF TP (B2)',
+  'React Basics — Coursera',
   'Web Development with HTML, CSS & JavaScript — Coursera',
   'Introduction to Java — Coursera',
-  'User Interface & Experience Design — Coursera',
-  'React Basics — Coursera',
+  'User Interface & User Experience Design — Coursera',
   'Soft Skills — We Youth Organization',
   'Google Developer Groups — DevFest',
 ]
@@ -75,8 +75,6 @@ const socialLinks = [
   { label: 'LinkedIn', href: OWNER.linkedin, external: true },
   { label: 'Upwork',   href: OWNER.upwork,   external: true },
 ]
-
-const PREVIEW_COUNT = 3
 
 /* ─────────────────────────── component ───────────────────────── */
 
@@ -94,6 +92,7 @@ export function Portfolio() {
   const [fallbackMailto, setFallbackMailto] = useState(`mailto:${OWNER.email}`)
   const [copiedField,   setCopiedField]   = useState<'email' | 'phone' | null>(null)
   const [statsInView,   setStatsInView]   = useState(false)
+  const [previewCount,  setPreviewCount]  = useState(3)
   const introDismissed = useRef(false)
   const statsRef = useRef<HTMLElement>(null)
 
@@ -135,6 +134,25 @@ export function Portfolio() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [introVisible, dismissIntro])
 
+  /* ── Scroll reveal: fade-up elements as they enter the viewport ── */
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal')
+    if (!els.length) return
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in')
+            obs.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+    )
+    els.forEach((el) => obs.observe(el))
+    return () => obs.disconnect()
+  }, [])
+
   /* ── Skill tab with animation ── */
   const switchSkill = (index: number) => {
     if (index === activeSkill) return
@@ -148,10 +166,19 @@ export function Portfolio() {
   // trigger animation on first mount
   useEffect(() => { const t = setTimeout(() => setSkillAnim(true), 400); return () => clearTimeout(t) }, [])
 
+  /* ── Responsive preview count: 4 on 2-col grid (laptop), 3 on 1-col (mobile) ── */
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 940px)')
+    const update = () => setPreviewCount(mq.matches ? 4 : 3)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
   /* ── Projects ── */
   const filtered = projectFilter === 'All' ? projects : projects.filter((p) => p.kind === projectFilter)
-  const visibleProjects = showAll ? filtered : filtered.slice(0, PREVIEW_COUNT)
-  const hasMore = filtered.length > PREVIEW_COUNT
+  const visibleProjects = showAll ? filtered : filtered.slice(0, previewCount)
+  const hasMore = filtered.length > previewCount
 
   // reset show-all when filter changes
   useEffect(() => setShowAll(false), [projectFilter])
@@ -282,7 +309,7 @@ export function Portfolio() {
         </div>
       </header>
 
-      <main>
+      <main id="main-content">
         {/* ── Hero ── */}
         <section className="hero" id="home">
           <div className="wrap hero-topline">
@@ -297,7 +324,7 @@ export function Portfolio() {
               <span className="hero-line-three highlight">Nasfi<span className="hero-period">.</span></span>
             </h1>
             <div className="hero-bottom">
-              <p>I&apos;m a full-stack developer specializing in the <span className="highlight">MERN stack</span> and <span className="highlight">Flutter</span>. Currently, I&apos;m focused on building responsive web applications and cross-platform mobile apps.</p>
+              <p>I&apos;m a Full-Stack Developer specializing in building modern web platforms and cross-platform mobile applications. I transform ideas into functional, scalable, and user-friendly digital products — combining clean architecture, intuitive interfaces, and reliable backend systems.</p>
               <div className="hero-actions">
                 <a className="button" href="#contact">Get in touch <ArrowUpRight aria-hidden="true" /></a>
                 <a className="text-link" href="#projects">Explore my work <ArrowDown aria-hidden="true" /></a>
@@ -305,7 +332,7 @@ export function Portfolio() {
             </div>
           </div>
           <div className="wrap hero-foot">
-            <span>Gabes, Tunisia</span>
+            <span>Tunisia</span>
             <span>Scroll to explore <ArrowDown aria-hidden="true" /></span>
           </div>
         </section>
@@ -332,7 +359,7 @@ export function Portfolio() {
               <span>Client satisfaction</span>
             </div>
             <p className={`stats-note${statsActive ? ' stats-note--animated' : ''}`}>
-              Building thoughtful digital products<br />from first idea to launch.
+              Engineering digital products<br />from concept to production.
             </p>
           </div>
         </section>
@@ -342,14 +369,14 @@ export function Portfolio() {
           <div className="wrap section-grid">
             <SectionHeading number="01" title="About me" />
             <div className="about-content">
-              <p className="section-lead">Developer by craft. Business-minded by education.</p>
-              <p>Hello! I&apos;m Mohamed Amine, a passionate Full-Stack Developer with a bachelor&apos;s degree in Business Information Systems, specialized in Full-Stack Development. My journey in web development began with a deep curiosity about how websites work — a curiosity that has evolved into a focused and professional career.</p>
-              <p>I specialize in building exceptional digital experiences using the MERN stack (MongoDB, Express.js, React, Node.js). I&apos;m committed to creating efficient, scalable, and user-friendly applications that address real-world challenges.</p>
-              <p>I&apos;m currently seeking opportunities to contribute my skills in a dynamic professional environment — whether in front-end, back-end, or full-stack development roles.</p>
-              <div className="about-bottom">
+              <p className="section-lead reveal">Developer by craft. Business-minded by education.</p>
+              <p className="reveal">Hello! I&apos;m Mohamed Amine, a Full-Stack Developer with a Bachelor&apos;s degree in Business Information Systems. My background combines software development with an understanding of business processes, allowing me to approach technical challenges from both engineering and business perspectives.</p>
+              <p className="reveal" style={{ '--reveal-delay': '.08s' } as React.CSSProperties}>I specialize in developing end-to-end digital solutions — from responsive web interfaces and backend architectures to database management, API integrations, and mobile applications. Throughout my academic journey and freelance experience, I&apos;ve worked on projects ranging from business platforms and SaaS applications to real-estate investment solutions and mobile applications.</p>
+              <p className="reveal" style={{ '--reveal-delay': '.16s' } as React.CSSProperties}>I&apos;m passionate about solving real-world problems through technology, writing maintainable code, and continuously exploring new tools and development practices. I&apos;m currently seeking opportunities to contribute to ambitious projects and grow within a collaborative technical environment.</p>
+              <div className="about-bottom reveal" style={{ '--reveal-delay': '.24s' } as React.CSSProperties}>
                 <h3>Key technologies</h3>
                 <div className="tech-chips">
-                  {['JavaScript (ES6+)', 'Next.js', 'Node.js', 'MongoDB', 'Express.js', 'TypeScript', 'Tailwind CSS', 'Git & GitHub'].map((tech) => (
+                  {['JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Express.js', 'NestJS', 'MongoDB', 'PostgreSQL', 'Tailwind CSS', 'Docker', 'Git'].map((tech) => (
                     <span key={tech}>{tech}</span>
                   ))}
                 </div>
@@ -363,8 +390,8 @@ export function Portfolio() {
           <div className="wrap section-grid">
             <SectionHeading number="02" title="Experience" />
             <div className="experience-list">
-              {experience.map((job) => (
-                <article className="experience-card" key={job.role}>
+              {experience.map((job, i) => (
+                <article className="experience-card reveal" key={job.role} style={{ '--reveal-delay': `${i * 0.07}s` } as React.CSSProperties}>
                   <div className="experience-meta">
                     <span>{job.date}</span>
                     <span className="remote">{job.location}</span>
@@ -451,12 +478,12 @@ export function Portfolio() {
                   )}
                 </button>
                 <span className="projects-toggle-hint">
-                  {showAll ? `Showing all ${filtered.length}` : `Showing 3 of ${filtered.length}`}
+                  {showAll ? `Showing all ${filtered.length}` : `Showing ${previewCount} of ${filtered.length}`}
                 </span>
               </div>
             )}
 
-            <p className="project-disclaimer">All 16 projects are listed here. Get in touch for a walkthrough or more technical details.</p>
+            <p className="project-disclaimer">Portfolio projects · Freelance &amp; personal work — get in touch for details.</p>
           </div>
         </section>
 
@@ -528,8 +555,8 @@ export function Portfolio() {
             <SectionHeading number="05" title="Education" />
             <div className="education-content">
               <div className="education-list">
-                {education.map((item) => (
-                  <article className="education-card" key={item.name}>
+                {education.map((item, i) => (
+                  <article className="education-card reveal" key={item.name} style={{ '--reveal-delay': `${i * 0.08}s` } as React.CSSProperties}>
                     <span className="education-years">{item.years}</span>
                     <div>
                       <h3>{item.name}</h3>
@@ -539,7 +566,7 @@ export function Portfolio() {
                   </article>
                 ))}
               </div>
-              <div className="certifications">
+              <div className="certifications reveal" style={{ '--reveal-delay': '.15s' } as React.CSSProperties}>
                 <h3>Certifications & training</h3>
                 <ul>
                   {certifications.map((item) => (
@@ -556,8 +583,8 @@ export function Portfolio() {
           <div className="wrap section-grid">
             <SectionHeading number="06" title="Get in touch" />
             <div className="contact-content">
-              <p className="section-lead">Open to new opportunities and good conversations.</p>
-              <p className="contact-copy">I&apos;m currently looking for new opportunities. Whether you have a question or just want to say hi, I&apos;ll try my best to get back to you!</p>
+              <p className="section-lead reveal">Let&apos;s build something meaningful.</p>
+              <p className="contact-copy reveal" style={{ '--reveal-delay': '.08s' } as React.CSSProperties}>I&apos;m currently open to new professional opportunities, freelance collaborations, and interesting development projects. Whether you&apos;re looking to develop a web platform, build a mobile application, or bring a digital idea to life, I&apos;d be happy to discuss how I can contribute.</p>
               <form className="contact-form" onSubmit={submitContact}>
                 <label>Name <span>*</span><input name="name" autoComplete="name" required placeholder="Your name" /></label>
                 <label>Email <span>*</span><input name="email" type="email" autoComplete="email" required placeholder="you@example.com" /></label>
@@ -581,11 +608,11 @@ export function Portfolio() {
                   )}
                 </div>
               </form>
-              <div className="contact-details">
+              <div className="contact-details reveal" style={{ '--reveal-delay': '.15s' } as React.CSSProperties}>
                 <div className="contact-detail-card">
-                  <a href={`mailto:${OWNER.email}`} className="contact-detail-main">
+                  <a href={`mailto:${OWNER.email}`} className="contact-detail-main" title={OWNER.email}>
                     <Mail aria-hidden="true" />
-                    <span><small>Email</small>{OWNER.email}</span>
+                    <span className="contact-detail-text"><small>Email</small><strong>{OWNER.email}</strong></span>
                   </a>
                   <button
                     type="button"
@@ -595,13 +622,12 @@ export function Portfolio() {
                     title={copiedField === 'email' ? 'Copied!' : 'Copy email'}
                   >
                     {copiedField === 'email' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                    <span>{copiedField === 'email' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
                 <div className="contact-detail-card">
-                  <a href={OWNER.phoneHref} className="contact-detail-main">
+                  <a href={OWNER.phoneHref} className="contact-detail-main" title={OWNER.phone}>
                     <Phone aria-hidden="true" />
-                    <span><small>Phone</small>{OWNER.phone}</span>
+                    <span className="contact-detail-text"><small>Phone</small><strong>{OWNER.phone}</strong></span>
                   </a>
                   <button
                     type="button"
@@ -611,10 +637,12 @@ export function Portfolio() {
                     title={copiedField === 'phone' ? 'Copied!' : 'Copy phone'}
                   >
                     {copiedField === 'phone' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                    <span>{copiedField === 'phone' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <div><MapPin aria-hidden="true" /><span><small>Location</small>{OWNER.location}</span></div>
+                <div>
+                  <MapPin aria-hidden="true" />
+                  <span className="contact-detail-text"><small>Location</small><strong>{OWNER.location}</strong></span>
+                </div>
               </div>
               <div className="social-row">
                 <span>Connect with me</span>
@@ -630,11 +658,11 @@ export function Portfolio() {
 
         {/* ── Availability CTA ── */}
         <section className="availability-band">
-          <div className="wrap availability-inner">
+          <div className="wrap availability-inner reveal">
             <div>
               <span className="availability-label"><i />Available for freelance projects</span>
-              <h2>Have an idea?<br /><span>Let&apos;s make it real.</span></h2>
-              <p>MERN stack · Next.js · Node.js · Express.js · Flutter</p>
+              <h2>Have an idea?<br /><span>Let&apos;s turn it into reality.</span></h2>
+              <p>Full-Stack Development · Web Applications · Mobile Applications · API Development</p>
             </div>
             <a className="availability-cta" href={OWNER.upwork} target="_blank" rel="noopener noreferrer">
               Hire me on Upwork <ArrowUpRight aria-hidden="true" />
@@ -646,7 +674,7 @@ export function Portfolio() {
       <footer className="site-footer">
         <div className="wrap footer-inner">
           <a className="logo" href="#home">MA<span>.</span></a>
-          <span>Full-Stack Development · MERN Stack</span>
+          <span>Full-Stack Development · Web &amp; Mobile Applications</span>
           <span>© 2026 Mohamed Amine Nasfi. All rights reserved.</span>
           <a href="#home" aria-label="Back to top">Back to top ↑</a>
         </div>
@@ -657,7 +685,7 @@ export function Portfolio() {
 
 function SectionHeading({ number, title }: { number: string; title: string }) {
   return (
-    <div className="section-heading">
+    <div className="section-heading reveal">
       <span>{number} / 06</span>
       <h2>{title}</h2>
     </div>

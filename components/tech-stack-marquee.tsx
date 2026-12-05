@@ -21,6 +21,7 @@ export const skillGroups: SkillGroup[] = [
       'TypeScript',
       'React',
       'Next.js',
+      'Angular',
       'Redux',
       'Tailwind CSS',
       'Bootstrap',
@@ -145,6 +146,13 @@ function getTechIcon(name: string): ReactNode {
           <circle cx="12" cy="12" r="9.5" />
           <path d="M9 16V8.5l8 10.2" />
           <path d="M15 8.5v4.5" />
+        </svg>
+      )
+    case 'Angular':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3 4 19h4.2L12 10.5 15.8 19H20L12 3Z" />
+          <path d="M12 10.5V19" />
         </svg>
       )
     case 'Redux':
