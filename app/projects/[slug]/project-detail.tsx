@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight, ArrowLeft, Check, ArrowUpRight as LinkIcon, Menu, X } from 'lucide-react'
+import { ArrowUpRight, ArrowLeft, ArrowRight, Check, ArrowUpRight as LinkIcon, Menu, X } from 'lucide-react'
 import type { Project } from '@/lib/projects-data'
 import { useLang } from '@/lib/i18n'
 import { localizeProject } from '@/lib/project-i18n'
@@ -98,23 +98,8 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
           </div>
         </div>
 
-        {/* ── Preview screenshot ── */}
-        {project.image && (
-          <section className="project-detail-preview">
-            <div className="wrap">
-              <div className="project-detail-shot">
-                <Image
-                  src={project.image}
-                  alt={`${project.name} — ${p.subtitle} screenshot`}
-                  fill
-                  sizes="(max-width: 1304px) 100vw, 1240px"
-                  style={{ objectFit: 'cover' }}
-                  priority
-                />
-              </div>
-            </div>
-          </section>
-        )}
+        {/* ── Media gallery + video ── */}
+        <ProjectMedia project={project} subtitle={p.subtitle} />
 
         {/* ── Technologies ── */}
         <section className="section project-detail-section">
@@ -203,6 +188,110 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
           <Link href="/#home" aria-label={t.footer.backPortfolio}>{t.footer.backPortfolio} ↑</Link>
         </div>
       </footer>
+    </>
+  )
+}
+
+/* ─────────────────────────── media ─────────────────────────── */
+
+function getVideoEmbed(url: string): { type: 'iframe' | 'video'; src: string } | null {
+  try {
+    const u = new URL(url)
+    const host = u.hostname.replace('www.', '')
+    if (host === 'youtu.be') {
+      const id = u.pathname.slice(1).split('/')[0]
+      return id ? { type: 'iframe', src: `https://www.youtube-nocookie.com/embed/${id}` } : null
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com') {
+      const id = u.searchParams.get('v') || u.pathname.split('/').pop()
+      return id && id !== 'watch' ? { type: 'iframe', src: `https://www.youtube-nocookie.com/embed/${id}` } : null
+    }
+    if (host === 'loom.com') {
+      const id = u.pathname.split('/').filter(Boolean).pop()
+      return id ? { type: 'iframe', src: `https://www.loom.com/embed/${id}` } : null
+    }
+    if (/\.(mp4|webm|mov|ogg)(\?|$)/i.test(u.pathname)) {
+      return { type: 'video', src: url }
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+function ProjectMedia({ project, subtitle }: { project: Project; subtitle: string }) {
+  const images = project.images?.length ? project.images : project.image ? [project.image] : []
+  const [index, setIndex] = useState(0)
+  const video = project.videoUrl ? getVideoEmbed(project.videoUrl) : null
+
+  if (!images.length && !video) return null
+
+  const prev = () => setIndex((i) => (i - 1 + images.length) % images.length)
+  const next = () => setIndex((i) => (i + 1) % images.length)
+
+  return (
+    <>
+      {images.length > 0 && (
+        <section className="project-detail-preview">
+          <div className="wrap">
+            <div className="project-detail-shot project-detail-shot--carousel">
+              <Image
+                src={images[index]}
+                alt={`${project.name} — ${subtitle} screenshot ${index + 1}`}
+                fill
+                sizes="(max-width: 1304px) 100vw, 1240px"
+                style={{ objectFit: 'cover' }}
+                priority={index === 0}
+              />
+              {images.length > 1 && (
+                <>
+                  <button className="carousel-btn carousel-btn--prev" onClick={prev} aria-label="Previous image">
+                    <ArrowLeft aria-hidden="true" />
+                  </button>
+                  <button className="carousel-btn carousel-btn--next" onClick={next} aria-label="Next image">
+                    <ArrowRight aria-hidden="true" />
+                  </button>
+                  <span className="carousel-counter">{index + 1} / {images.length}</span>
+                </>
+              )}
+            </div>
+            {images.length > 1 && (
+              <div className="carousel-thumbs">
+                {images.map((src, i) => (
+                  <button
+                    key={src}
+                    className={i === index ? 'selected' : ''}
+                    onClick={() => setIndex(i)}
+                    aria-label={`Go to image ${i + 1}`}
+                    aria-current={i === index}
+                  >
+                    <Image src={src} alt="" width={96} height={60} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {video && (
+        <section className="project-detail-preview project-detail-video">
+          <div className="wrap">
+            <div className="project-detail-shot project-detail-shot--video">
+              {video.type === 'iframe' ? (
+                <iframe
+                  src={video.src}
+                  title={`${project.name} video`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <video src={video.src} controls playsInline />
+              )}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   )
 }

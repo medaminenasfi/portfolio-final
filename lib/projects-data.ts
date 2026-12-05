@@ -13,6 +13,8 @@ export interface Project {
   features: string[]
   challenges: string
   image?: string
+  images?: string[]
+  videoUrl?: string
   github?: string
   demo?: string
 }
