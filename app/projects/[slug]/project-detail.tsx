@@ -5,12 +5,17 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, ArrowLeft, Check, ArrowUpRight as LinkIcon, Menu, X } from 'lucide-react'
 import type { Project } from '@/lib/projects-data'
+import { useLang } from '@/lib/i18n'
+import { localizeProject } from '@/lib/project-i18n'
+import { LangSwitcher } from '@/components/lang-switcher'
 
 export function ProjectDetail({ project, allProjects }: { project: Project; allProjects: Project[] }) {
+  const { t, lang } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
-  const currentIndex = allProjects.findIndex((p) => p.slug === project.slug)
-  const prevProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null
-  const nextProject = currentIndex < allProjects.length - 1 ? allProjects[currentIndex + 1] : null
+  const p = localizeProject(project, lang)
+  const currentIndex = allProjects.findIndex((pr) => pr.slug === project.slug)
+  const prevProject = currentIndex > 0 ? localizeProject(allProjects[currentIndex - 1], lang) : null
+  const nextProject = currentIndex < allProjects.length - 1 ? localizeProject(allProjects[currentIndex + 1], lang) : null
 
   return (
     <>
@@ -30,11 +35,19 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
           <nav className={`nav-links ${menuOpen ? 'open' : ''}`} id="main-navigation" aria-label="Main navigation">
-            {[['About', '/#about'], ['Experience', '/#experience'], ['Projects', '/#projects'], ['Skills', '/#skills'], ['Education', '/#education'], ['Contact', '/#contact']].map(([label, href]) => (
+            {[
+              [t.nav.about, '/#about'],
+              [t.nav.experience, '/#experience'],
+              [t.nav.projects, '/#projects'],
+              [t.nav.skills, '/#skills'],
+              [t.nav.education, '/#education'],
+              [t.nav.contact, '/#contact'],
+            ].map(([label, href]) => (
               <Link href={href} key={label} onClick={() => setMenuOpen(false)}>{label}</Link>
             ))}
+            <LangSwitcher />
             <Link className="nav-hire" href="/#contact" onClick={() => setMenuOpen(false)}>
-              Hire me <ArrowUpRight aria-hidden="true" />
+              {t.nav.hireMe} <ArrowUpRight aria-hidden="true" />
             </Link>
           </nav>
         </div>
@@ -46,7 +59,7 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
           <div className="wrap project-detail-back-inner">
             <Link href="/#projects" className="text-link">
               <ArrowLeft style={{ width: 15, height: 15 }} aria-hidden="true" />
-              Back to all projects
+              {t.detail.backToProjects}
             </Link>
             <span className="project-detail-counter">
               {project.number} / {String(allProjects.length).padStart(2, '0')}
@@ -63,21 +76,21 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
               <div className="project-art-lines" aria-hidden="true">
                 <span /><span /><span />
               </div>
-              <span className="project-art-kind">{project.kind} development</span>
+              <span className="project-art-kind">{project.kind} {t.projects.kindDevelopment}</span>
             </div>
             <div className="project-detail-hero-info">
               <span className="project-kind">{project.kind}</span>
-              <h1 className="project-detail-title">{project.subtitle}</h1>
-              <p className="project-detail-desc">{project.description}</p>
+              <h1 className="project-detail-title">{p.subtitle}</h1>
+              <p className="project-detail-desc">{p.description}</p>
               <div className="project-detail-actions">
                 {project.demo && (
                   <a className="button" href={project.demo} target="_blank" rel="noopener noreferrer">
-                    Live demo <LinkIcon aria-hidden="true" />
+                    {t.detail.liveDemo} <LinkIcon aria-hidden="true" />
                   </a>
                 )}
                 {project.github && (
                   <a className="text-link" href={project.github} target="_blank" rel="noopener noreferrer">
-                    View source <ArrowUpRight aria-hidden="true" />
+                    {t.detail.viewSource} <ArrowUpRight aria-hidden="true" />
                   </a>
                 )}
               </div>
@@ -92,7 +105,7 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
               <div className="project-detail-shot">
                 <Image
                   src={project.image}
-                  alt={`${project.name} — ${project.subtitle} screenshot`}
+                  alt={`${project.name} — ${p.subtitle} screenshot`}
                   fill
                   sizes="(max-width: 1304px) 100vw, 1240px"
                   style={{ objectFit: 'cover' }}
@@ -108,10 +121,10 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
           <div className="wrap section-grid">
             <div className="section-heading">
               <span>01 / 03</span>
-              <h2>Tech stack</h2>
+              <h2>{t.detail.techStack}</h2>
             </div>
             <div>
-              <p className="section-lead" style={{ marginBottom: 24 }}>Technologies used</p>
+              <p className="section-lead" style={{ marginBottom: 24 }}>{t.detail.techStackLead}</p>
               <div className="tech-chips">
                 {project.technologies.map((tech) => (
                   <span key={tech}>{tech}</span>
@@ -126,12 +139,12 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
           <div className="wrap section-grid">
             <div className="section-heading">
               <span>02 / 03</span>
-              <h2>Key features</h2>
+              <h2>{t.detail.features}</h2>
             </div>
             <div>
-              <p className="section-lead" style={{ marginBottom: 0 }}>What it does</p>
+              <p className="section-lead" style={{ marginBottom: 0 }}>{t.detail.featuresLead}</p>
               <ul className="project-detail-features">
-                {project.features.map((f) => (
+                {p.features.map((f) => (
                   <li key={f}>
                     <Check aria-hidden="true" />
                     {f}
@@ -147,11 +160,11 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
           <div className="wrap section-grid">
             <div className="section-heading" style={{ color: 'var(--paper)' }}>
               <span style={{ color: '#b7b7ae' }}>03 / 03</span>
-              <h2>Challenges</h2>
+              <h2>{t.detail.challenges}</h2>
             </div>
             <div>
-              <p className="section-lead" style={{ marginBottom: 24, color: 'var(--paper)' }}>Technical challenges</p>
-              <p style={{ color: '#c5c5bc', fontSize: 16, lineHeight: 1.8, maxWidth: '68ch' }}>{project.challenges}</p>
+              <p className="section-lead" style={{ marginBottom: 24, color: 'var(--paper)' }}>{t.detail.challengesLead}</p>
+              <p style={{ color: '#c5c5bc', fontSize: 16, lineHeight: 1.8, maxWidth: '68ch' }}>{p.challenges}</p>
             </div>
           </div>
         </section>
@@ -163,7 +176,7 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
               <Link href={`/projects/${prevProject.slug}`} className="project-nav-link project-nav-link--prev">
                 <ArrowLeft aria-hidden="true" />
                 <span>
-                  <small>Previous project</small>
+                  <small>{t.detail.prevProject}</small>
                   {prevProject.subtitle}
                 </span>
               </Link>
@@ -171,7 +184,7 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
             {nextProject ? (
               <Link href={`/projects/${nextProject.slug}`} className="project-nav-link project-nav-link--next">
                 <span>
-                  <small>Next project</small>
+                  <small>{t.detail.nextProject}</small>
                   {nextProject.subtitle}
                 </span>
                 <ArrowUpRight aria-hidden="true" />
@@ -185,9 +198,9 @@ export function ProjectDetail({ project, allProjects }: { project: Project; allP
       <footer className="site-footer">
         <div className="wrap footer-inner">
           <Link className="logo" href="/#home">MA<span>.</span></Link>
-          <span>Full-Stack Development · Web &amp; Mobile Applications</span>
-          <span>© 2026 Mohamed Amine Nasfi. All rights reserved.</span>
-          <Link href="/#home" aria-label="Back to portfolio">Back to portfolio ↑</Link>
+          <span>{t.footer.tagline}</span>
+          <span>{t.footer.rights}</span>
+          <Link href="/#home" aria-label={t.footer.backPortfolio}>{t.footer.backPortfolio} ↑</Link>
         </div>
       </footer>
     </>

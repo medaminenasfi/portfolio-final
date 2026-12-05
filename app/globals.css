@@ -69,6 +69,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .nav-links a:hover, .nav-links a.active { background: var(--acid); }
 .nav-links .nav-hire { margin-left: 10px; padding-inline: 17px; background: var(--ink); color: var(--paper); }
 .nav-hire svg { width: 16px; }
+.lang-switcher { display: inline-flex; margin-left: 10px; border: 1px solid var(--line); }
+.lang-switcher button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border: 0; background: transparent; font-size: 11px; font-weight: 700; letter-spacing: .06em; cursor: pointer; transition: background .18s ease, color .18s ease; }
+.lang-switcher button svg { width: 18px; height: 12px; border: 1px solid rgb(0 0 0 / 15%); display: block; }
+.lang-switcher button + button { border-left: 1px solid var(--line); }
+.lang-switcher button.selected, .lang-switcher button:hover { background: var(--ink); color: var(--acid); }
 .nav-links .nav-hire:hover { background: var(--acid); color: var(--ink); }
 .menu-toggle { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; background: var(--ink); color: var(--paper); cursor: pointer; }
 .menu-toggle svg { width: 18px; height: 18px; }
@@ -270,6 +275,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .nav-links.open { transform: translateY(0); visibility: visible; }
   .nav-links a, .nav-links .nav-hire { min-height: 48px; margin: 0; padding: 0 12px; border-bottom: 1px solid var(--line); font-size: 15px; }
   .nav-links .nav-hire { justify-content: space-between; margin-top: 10px; border: 0; }
+  .lang-switcher { margin-left: 0; margin-top: 10px; justify-self: start; }
   .hero { min-height: max(710px, 100svh); padding-top: 84px; }
   .hero-topline, .hero-foot { font-size: 9px; letter-spacing: .07em; }
   .hero-topline { align-items: flex-start; }

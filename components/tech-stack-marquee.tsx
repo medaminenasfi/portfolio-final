@@ -1,6 +1,7 @@
 'use client'
 
 import type { CSSProperties, ReactNode } from 'react'
+import { useLang } from '@/lib/i18n'
 
 export interface SkillGroup {
   id: string
@@ -511,6 +512,7 @@ export function TechStackMarquee({
   items: string[]
   label: string
 }) {
+  const { t } = useLang()
   // Repeat small lists enough times per half so the marquee never shows empty gaps
   const repeatCount = Math.max(1, Math.ceil(8 / items.length))
   const halfTrack = Array.from({ length: repeatCount }, () => items).flat()
@@ -524,7 +526,7 @@ export function TechStackMarquee({
           {label} stack
         </span>
         <span className="stack-marquee-count">
-          {String(items.length).padStart(2, '0')} technologies
+          {String(items.length).padStart(2, '0')} {t.skills.technologies}
         </span>
       </div>
 

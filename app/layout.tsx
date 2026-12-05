@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { OWNER, SITE_URL } from '@/lib/site-config'
+import { LanguageProvider } from '@/lib/i18n'
 import './globals.css'
 
 const TITLE = `${OWNER.name} — Full-Stack Developer & Mobile App Developer`
@@ -124,7 +125,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   )

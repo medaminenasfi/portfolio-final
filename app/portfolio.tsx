@@ -6,6 +6,9 @@ import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, Copy, Mail, MapPin, Men
 import { projects, projectCounts } from '@/lib/projects-data'
 import { skillGroups, TechLogo, TechStackMarquee } from '@/components/tech-stack-marquee'
 import { OWNER, WEB3FORMS_KEY } from '@/lib/site-config'
+import { useLang } from '@/lib/i18n'
+import { localizeProject } from '@/lib/project-i18n'
+import { LangSwitcher } from '@/components/lang-switcher'
 
 /* ─────────────────────────── helpers ─────────────────────────── */
 
@@ -46,30 +49,6 @@ function useOnceVisible(ref: React.RefObject<HTMLElement | null>, onEnter: () =>
 
 /* ─────────────────────────── static data ─────────────────────── */
 
-const experience = [
-  { date: '02 / 2026', company: 'Freelance', role: 'Freelance Web Developer — Syndik', location: 'Remote', detail: 'Designed and developed a modern website for Syndik, a property management service provider. Delivered a responsive, mobile-first interface with structured service pages, conversion-focused contact sections, and performance and SEO improvements.' },
-  { date: '11 / 2025 — Present', company: 'Freelance', role: 'Freelance Full-Stack Developer — Club Rendement+', location: 'Remote', detail: 'Designed and developed a real-estate investment platform focused on rental investment opportunities in Tunisia. Built investor-facing pages, profiles, investment journals, and community features; implemented backend functionality for user roles, lead management, and administration; configured production infrastructure with Linux VPS, Nginx, SSL, and reverse proxy; and automated property-data collection and scraping workflows.' },
-  { date: '12 / 2025', company: 'Freelance', role: 'Freelance Full-Stack Developer — Advanced Implant Services (AIS)', location: 'Remote', detail: 'Designed and developed the official website for AIS, the exclusive representative of OSSTEM Implant in Tunisia. Created a professional digital presence for a specialized dental and medical equipment business, including a product catalog covering implants, digital solutions, and equipment, integrated technical and scientific product information, and designed product discovery, quotation, and contact workflows.' },
-  { date: '02 / 2025 — 06 / 2025', company: 'Laghazala du Désert', role: 'Full-Stack Developer — Graduation Project (PFE)', location: 'Gabes, Tunisia', detail: 'Developed a digital platform for managing and discovering eco-friendly hiking and tourism experiences across Tunisia. Built an interactive tourism platform with Leaflet.js maps, weather-based filtering, reservation functionality, dedicated interfaces for guides and local artisans, and authentication and backend services using JWT and REST APIs.' },
-  { date: '07 / 2024 — 08 / 2024', company: 'Tunisian Chemical Group', role: 'Web Developer Intern — GCT', location: 'Tunisia', detail: 'Contributed to the development of an internal tool designed to simplify data processing and XML generation. Developed an XML generation tool using Excel files, web forms, and SQL queries, built interfaces for data entry and automated XML conversion, and collaborated with the team on interface design, usability improvements, and streamlined data-entry workflows.' },
-]
-
-const education = [
-  { years: '2022 — 2025', name: "Bachelor's Degree in Business Information Systems", place: 'Higher School of Applied Sciences and Technology (ESSAT) · Gabes, Tunisia', detail: 'Graduated with distinction, specializing in Business Information Systems, with a strong focus on software development and information systems.' },
-  { years: '2021 — 2022', name: 'Scientific Baccalaureate', place: 'Abou Loubaba-Gabès High School · Gabes, Tunisia', detail: 'Completed scientific track with focus on mathematics and sciences.' },
-]
-
-const certifications = [
-  'Generative AI & Prompt Engineering for Enhanced Professional Productivity — Abdulla Al Ghurair Foundation & Fondation Tunisie (2026)',
-  'French Language Certification — TCF TP (B2)',
-  'React Basics — Coursera',
-  'Web Development with HTML, CSS & JavaScript — Coursera',
-  'Introduction to Java — Coursera',
-  'User Interface & User Experience Design — Coursera',
-  'Soft Skills — We Youth Organization',
-  'Google Developer Groups — DevFest',
-]
-
 const socialLinks = [
   { label: 'GitHub',   href: OWNER.github,   external: true },
   { label: 'LinkedIn', href: OWNER.linkedin, external: true },
@@ -79,6 +58,7 @@ const socialLinks = [
 /* ─────────────────────────── component ───────────────────────── */
 
 export function Portfolio() {
+  const { t, lang } = useLang()
   const [introVisible,  setIntroVisible]  = useState(true)
   const [introLeaving,  setIntroLeaving]  = useState(false)
   const [menuOpen,      setMenuOpen]      = useState(false)
@@ -136,7 +116,9 @@ export function Portfolio() {
 
   /* ── Scroll reveal: fade-up elements as they enter the viewport ── */
   useEffect(() => {
-    const els = document.querySelectorAll('.reveal')
+    // Language switches remount keyed cards (translated keys) — re-scan for
+    // elements that haven't been revealed yet so they don't stay invisible.
+    const els = document.querySelectorAll('.reveal:not(.in)')
     if (!els.length) return
     const obs = new IntersectionObserver(
       (entries) => {
@@ -151,7 +133,7 @@ export function Portfolio() {
     )
     els.forEach((el) => obs.observe(el))
     return () => obs.disconnect()
-  }, [])
+  }, [lang])
 
   /* ── Skill tab with animation ── */
   const switchSkill = (index: number) => {
@@ -287,7 +269,7 @@ export function Portfolio() {
               </span>
             ))}
           </div>
-          <button className="skip-intro" onClick={dismissIntro}>Skip intro</button>
+          <button className="skip-intro" onClick={dismissIntro}>{t.intro.skip}</button>
           <IntroTimer dismiss={dismissIntro} />
         </div>
       )}
@@ -301,10 +283,18 @@ export function Portfolio() {
             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
           <nav className={`nav-links ${menuOpen ? 'open' : ''}`} id="main-navigation" aria-label="Main navigation">
-            {[['About','about'],['Experience','experience'],['Projects','projects'],['Skills','skills'],['Education','education'],['Contact','contact']].map(([label, id]) => (
+            {[
+              [t.nav.about, 'about'],
+              [t.nav.experience, 'experience'],
+              [t.nav.projects, 'projects'],
+              [t.nav.skills, 'skills'],
+              [t.nav.education, 'education'],
+              [t.nav.contact, 'contact'],
+            ].map(([label, id]) => (
               <a className={activeSection === id ? 'active' : ''} href={`#${id}`} key={id} onClick={() => setMenuOpen(false)}>{label}</a>
             ))}
-            <a className="nav-hire" href="#contact" onClick={() => setMenuOpen(false)}>Hire me <ArrowUpRight aria-hidden="true" /></a>
+            <LangSwitcher />
+            <a className="nav-hire" href="#contact" onClick={() => setMenuOpen(false)}>{t.nav.hireMe} <ArrowUpRight aria-hidden="true" /></a>
           </nav>
         </div>
       </header>
@@ -313,27 +303,27 @@ export function Portfolio() {
         {/* ── Hero ── */}
         <section className="hero" id="home">
           <div className="wrap hero-topline">
-            <span>PORTFOLIO · 2026</span>
-            <span className="availability"><i />Available for freelance projects</span>
+            <span>{t.hero.tagline}</span>
+            <span className="availability"><i />{t.hero.available}</span>
           </div>
           <div className="wrap hero-main">
-            <p className="eyebrow">Hi, my name is</p>
+            <p className="eyebrow">{t.hero.eyebrow}</p>
             <h1>
               <span>Mohamed</span>
               <span className="hero-line-two">Amine</span>
               <span className="hero-line-three highlight">Nasfi<span className="hero-period">.</span></span>
             </h1>
             <div className="hero-bottom">
-              <p>I&apos;m a Full-Stack Developer specializing in building modern web platforms and cross-platform mobile applications. I transform ideas into functional, scalable, and user-friendly digital products — combining clean architecture, intuitive interfaces, and reliable backend systems.</p>
+              <p>{t.hero.paragraph}</p>
               <div className="hero-actions">
-                <a className="button" href="#contact">Get in touch <ArrowUpRight aria-hidden="true" /></a>
-                <a className="text-link" href="#projects">Explore my work <ArrowDown aria-hidden="true" /></a>
+                <a className="button" href="#contact">{t.hero.getInTouch} <ArrowUpRight aria-hidden="true" /></a>
+                <a className="text-link" href="#projects">{t.hero.exploreWork} <ArrowDown aria-hidden="true" /></a>
               </div>
             </div>
           </div>
           <div className="wrap hero-foot">
             <span>Tunisia</span>
-            <span>Scroll to explore <ArrowDown aria-hidden="true" /></span>
+            <span>{t.hero.scroll} <ArrowDown aria-hidden="true" /></span>
           </div>
         </section>
 
@@ -344,22 +334,24 @@ export function Portfolio() {
               <strong className="stat-num">
                 {String(clients).padStart(2, '0')}<span>+</span>
               </strong>
-              <span>Clients</span>
+              <span>{t.stats.clients}</span>
             </div>
             <div className={`stat${statsActive ? ' stat--animated' : ''}`} style={{ '--delay': '0.15s' } as React.CSSProperties}>
               <strong className="stat-num">
                 {String(projectStat).padStart(2, '0')}<span>+</span>
               </strong>
-              <span>Projects</span>
+              <span>{t.stats.projects}</span>
             </div>
             <div className={`stat${statsActive ? ' stat--animated' : ''}`} style={{ '--delay': '0.3s' } as React.CSSProperties}>
               <strong className="stat-num">
                 {satisfaction}<span>%</span>
               </strong>
-              <span>Client satisfaction</span>
+              <span>{t.stats.satisfaction}</span>
             </div>
             <p className={`stats-note${statsActive ? ' stats-note--animated' : ''}`}>
-              Engineering digital products<br />from concept to production.
+              {t.stats.note.split('\n').map((line, i) => (
+                <span key={i}>{line}{i === 0 && <br />}</span>
+              ))}
             </p>
           </div>
         </section>
@@ -367,14 +359,14 @@ export function Portfolio() {
         {/* ── About ── */}
         <section className="section" id="about">
           <div className="wrap section-grid">
-            <SectionHeading number="01" title="About me" />
+            <SectionHeading number="01" title={t.about.title} />
             <div className="about-content">
-              <p className="section-lead reveal">Developer by craft. Business-minded by education.</p>
-              <p className="reveal">Hello! I&apos;m Mohamed Amine, a Full-Stack Developer with a Bachelor&apos;s degree in Business Information Systems. My background combines software development with an understanding of business processes, allowing me to approach technical challenges from both engineering and business perspectives.</p>
-              <p className="reveal" style={{ '--reveal-delay': '.08s' } as React.CSSProperties}>I specialize in developing end-to-end digital solutions — from responsive web interfaces and backend architectures to database management, API integrations, and mobile applications. Throughout my academic journey and freelance experience, I&apos;ve worked on projects ranging from business platforms and SaaS applications to real-estate investment solutions and mobile applications.</p>
-              <p className="reveal" style={{ '--reveal-delay': '.16s' } as React.CSSProperties}>I&apos;m passionate about solving real-world problems through technology, writing maintainable code, and continuously exploring new tools and development practices. I&apos;m currently seeking opportunities to contribute to ambitious projects and grow within a collaborative technical environment.</p>
+              <p className="section-lead reveal">{t.about.lead}</p>
+              <p className="reveal">{t.about.p1}</p>
+              <p className="reveal" style={{ '--reveal-delay': '.08s' } as React.CSSProperties}>{t.about.p2}</p>
+              <p className="reveal" style={{ '--reveal-delay': '.16s' } as React.CSSProperties}>{t.about.p3}</p>
               <div className="about-bottom reveal" style={{ '--reveal-delay': '.24s' } as React.CSSProperties}>
-                <h3>Key technologies</h3>
+                <h3>{t.about.keyTech}</h3>
                 <div className="tech-chips">
                   {['JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Express.js', 'NestJS', 'MongoDB', 'PostgreSQL', 'Tailwind CSS', 'Docker', 'Git'].map((tech) => (
                     <span key={tech}>{tech}</span>
@@ -388,9 +380,9 @@ export function Portfolio() {
         {/* ── Experience ── */}
         <section className="section experience-section" id="experience">
           <div className="wrap section-grid">
-            <SectionHeading number="02" title="Experience" />
+            <SectionHeading number="02" title={t.experience.title} />
             <div className="experience-list">
-              {experience.map((job, i) => (
+              {t.experience.items.map((job, i) => (
                 <article className="experience-card reveal" key={job.role} style={{ '--reveal-delay': `${i * 0.07}s` } as React.CSSProperties}>
                   <div className="experience-meta">
                     <span>{job.date}</span>
@@ -412,30 +404,37 @@ export function Portfolio() {
         <section className="section projects-section" id="projects">
           <div className="wrap">
             <div className="projects-heading">
-              <SectionHeading number="03" title="All projects" />
+              <SectionHeading number={t.projects.number} title={t.projects.title} />
               <a className="text-link all-projects" href="#contact">
-                Discuss a project <ArrowUpRight aria-hidden="true" />
+                {t.projects.discuss} <ArrowUpRight aria-hidden="true" />
               </a>
             </div>
             <div className="project-summary">
-              <span>{projectCounts.All} projects</span>
-              <span>{projectCounts.Web} web · {projectCounts.Mobile} mobile · {projectCounts.Desktop} desktop</span>
+              <span>{projectCounts.All} {t.projects.projectWord}</span>
+              <span>{projectCounts.Web} {t.projects.webCount} · {projectCounts.Mobile} {t.projects.mobileCount} · {projectCounts.Desktop} {t.projects.desktopCount}</span>
             </div>
             <div className="project-filters" role="group" aria-label="Filter projects">
-              {(['All', 'Web', 'Mobile', 'Desktop'] as const).map((filter) => (
+              {([
+                ['All', t.projects.all],
+                ['Web', t.projects.web],
+                ['Mobile', t.projects.mobile],
+                ['Desktop', t.projects.desktop],
+              ] as const).map(([filter, label]) => (
                 <button className={projectFilter === filter ? 'selected' : ''} onClick={() => setProjectFilter(filter)} key={filter} aria-pressed={projectFilter === filter}>
-                  {filter}<span>{projectCounts[filter]}</span>
+                  {label}<span>{projectCounts[filter]}</span>
                 </button>
               ))}
             </div>
 
             <div className="project-grid">
-              {visibleProjects.map((project, i) => (
+              {visibleProjects.map((project, i) => {
+                const p = localizeProject(project, lang)
+                return (
                 <Link
                   href={`/projects/${project.slug}`}
                   key={project.number}
                   className="project-card-link"
-                  aria-label={`View details for ${project.subtitle}`}
+                  aria-label={`${p.subtitle}`}
                   style={{ '--card-delay': `${i * 0.07}s` } as React.CSSProperties}
                 >
                   <article className={`project-card ${project.color} project-card--reveal`}>
@@ -443,24 +442,25 @@ export function Portfolio() {
                       <span className="project-number">{project.number} / {String(projects.length).padStart(2, '0')}</span>
                       <span className="project-art-title">{project.name}<i>.</i></span>
                       <div className="project-art-lines" aria-hidden="true"><span /><span /><span /></div>
-                      <span className="project-art-kind">{project.kind} development</span>
+                      <span className="project-art-kind">{project.kind} {t.projects.kindDevelopment}</span>
                     </div>
                     <div className="project-card-info">
                       <div className="project-title-row">
                         <div>
                           <span className="project-kind">{project.kind}</span>
-                          <h3>{project.subtitle}</h3>
+                          <h3>{p.subtitle}</h3>
                         </div>
                         <span className="project-open" aria-hidden="true"><ArrowUpRight /></span>
                       </div>
-                      <p>{project.description}</p>
+                      <p>{p.description}</p>
                       <div className="project-tags">
-                        {project.technologies.map((t) => <span key={t}>{t}</span>)}
+                        {project.technologies.map((tech) => <span key={tech}>{tech}</span>)}
                       </div>
                     </div>
                   </article>
                 </Link>
-              ))}
+                )
+              })}
             </div>
 
             {/* ── Show more / less ── */}
@@ -472,25 +472,27 @@ export function Portfolio() {
                   aria-expanded={showAll}
                 >
                   {showAll ? (
-                    <>Show less<ChevronDown style={{ transform: 'rotate(180deg)' }} aria-hidden="true" /></>
+                    <>{t.projects.showLess}<ChevronDown style={{ transform: 'rotate(180deg)' }} aria-hidden="true" /></>
                   ) : (
-                    <>Show all {filtered.length} projects<ChevronDown aria-hidden="true" /></>
+                    <>{t.projects.showAll} {filtered.length} {t.projects.projectWord}<ChevronDown aria-hidden="true" /></>
                   )}
                 </button>
                 <span className="projects-toggle-hint">
-                  {showAll ? `Showing all ${filtered.length}` : `Showing ${previewCount} of ${filtered.length}`}
+                  {showAll
+                    ? `${t.projects.showing} ${filtered.length}`
+                    : `${t.projects.showing} ${previewCount} ${t.projects.of} ${filtered.length}`}
                 </span>
               </div>
             )}
 
-            <p className="project-disclaimer">Portfolio projects · Freelance &amp; personal work — get in touch for details.</p>
+            <p className="project-disclaimer">{t.projects.disclaimer}</p>
           </div>
         </section>
 
         {/* ── Skills ── */}
         <section className="section skills-section" id="skills">
           <div className="wrap section-grid">
-            <SectionHeading number="04" title="Skills & tech" />
+            <SectionHeading number={t.skills.number} title={t.skills.title} />
             <div className="skills-content">
               <div className="skill-tabs" role="tablist" aria-label="Skill categories">
                 {skillGroups.map((group, index) => (
@@ -512,7 +514,7 @@ export function Portfolio() {
                     }}
                     key={group.title}
                   >
-                    {group.title}
+                    {t.skills.tabs[group.id as keyof typeof t.skills.tabs]}
                     <span>{String(group.items.length).padStart(2, '0')}</span>
                   </button>
                 ))}
@@ -523,10 +525,10 @@ export function Portfolio() {
                 role="tabpanel"
                 aria-labelledby={`skill-tab-${activeSkill}`}
               >
-                <p>{skillGroups[activeSkill].note}</p>
+                <p>{t.skills.notes[skillGroups[activeSkill].id as keyof typeof t.skills.notes]}</p>
                 <TechStackMarquee
                   items={skillGroups[activeSkill].items}
-                  label={skillGroups[activeSkill].title}
+                  label={t.skills.tabs[skillGroups[activeSkill].id as keyof typeof t.skills.tabs]}
                 />
                 <div className="skill-list">
                   {skillGroups[activeSkill].items.map((skill, i) => (
@@ -552,10 +554,10 @@ export function Portfolio() {
         {/* ── Education ── */}
         <section className="section education-section" id="education">
           <div className="wrap section-grid">
-            <SectionHeading number="05" title="Education" />
+            <SectionHeading number={t.education.number} title={t.education.title} />
             <div className="education-content">
               <div className="education-list">
-                {education.map((item, i) => (
+                {t.education.items.map((item, i) => (
                   <article className="education-card reveal" key={item.name} style={{ '--reveal-delay': `${i * 0.08}s` } as React.CSSProperties}>
                     <span className="education-years">{item.years}</span>
                     <div>
@@ -567,9 +569,9 @@ export function Portfolio() {
                 ))}
               </div>
               <div className="certifications reveal" style={{ '--reveal-delay': '.15s' } as React.CSSProperties}>
-                <h3>Certifications & training</h3>
+                <h3>{t.education.certifications}</h3>
                 <ul>
-                  {certifications.map((item) => (
+                  {t.education.certs.map((item) => (
                     <li key={item}><Check aria-hidden="true" />{item}</li>
                   ))}
                 </ul>
@@ -581,29 +583,29 @@ export function Portfolio() {
         {/* ── Contact ── */}
         <section className="section contact-section" id="contact">
           <div className="wrap section-grid">
-            <SectionHeading number="06" title="Get in touch" />
+            <SectionHeading number={t.contact.number} title={t.contact.title} />
             <div className="contact-content">
-              <p className="section-lead reveal">Let&apos;s build something meaningful.</p>
-              <p className="contact-copy reveal" style={{ '--reveal-delay': '.08s' } as React.CSSProperties}>I&apos;m currently open to new professional opportunities, freelance collaborations, and interesting development projects. Whether you&apos;re looking to develop a web platform, build a mobile application, or bring a digital idea to life, I&apos;d be happy to discuss how I can contribute.</p>
+              <p className="section-lead reveal">{t.contact.lead}</p>
+              <p className="contact-copy reveal" style={{ '--reveal-delay': '.08s' } as React.CSSProperties}>{t.contact.copy}</p>
               <form className="contact-form" onSubmit={submitContact}>
-                <label>Name <span>*</span><input name="name" autoComplete="name" required placeholder="Your name" /></label>
-                <label>Email <span>*</span><input name="email" type="email" autoComplete="email" required placeholder="you@example.com" /></label>
-                <label className="form-wide">Subject<input name="subject" placeholder="What would you like to discuss?" /></label>
-                <label className="form-wide">Message <span>*</span><textarea name="message" required rows={4} placeholder="Tell me a little about your project..." /></label>
+                <label>{t.contact.name} <span>*</span><input name="name" autoComplete="name" required placeholder={t.contact.namePlaceholder} /></label>
+                <label>{t.contact.email} <span>*</span><input name="email" type="email" autoComplete="email" required placeholder={t.contact.emailPlaceholder} /></label>
+                <label className="form-wide">{t.contact.subject}<input name="subject" placeholder={t.contact.subjectPlaceholder} /></label>
+                <label className="form-wide">{t.contact.message} <span>*</span><textarea name="message" required rows={4} placeholder={t.contact.messagePlaceholder} /></label>
                 <div className="form-wide contact-form-actions">
                   <button className="button" type="submit" disabled={formState === 'sending'}>
-                    {formState === 'sending' ? 'Sending message…' : 'Send message'} <ArrowUpRight aria-hidden="true" />
+                    {formState === 'sending' ? t.contact.sending : t.contact.send} <ArrowUpRight aria-hidden="true" />
                   </button>
                   {formState === 'sent' && (
                     <p className="contact-status contact-status--ok" role="status">
                       <Check aria-hidden="true" />
-                      Message sent to {OWNER.email}! I&apos;ll get back to you soon.
+                      {t.contact.sentTo} {OWNER.email}{t.contact.sentSuffix}
                     </p>
                   )}
                   {formState === 'error' && (
                     <p className="contact-status contact-status--err" role="alert">
-                      {formError || 'Could not send automatically.'}{' '}
-                      <a href={fallbackMailto}>Open your email app instead</a>.
+                      {formError || t.contact.errorPrefix}{' '}
+                      <a href={fallbackMailto}>{t.contact.openMail}</a>.
                     </p>
                   )}
                 </div>
@@ -612,7 +614,7 @@ export function Portfolio() {
                 <div className="contact-detail-card">
                   <a href={`mailto:${OWNER.email}`} className="contact-detail-main" title={OWNER.email}>
                     <Mail aria-hidden="true" />
-                    <span className="contact-detail-text"><small>Email</small><strong>{OWNER.email}</strong></span>
+                    <span className="contact-detail-text"><small>{t.contact.emailLabel}</small><strong>{OWNER.email}</strong></span>
                   </a>
                   <button
                     type="button"
@@ -627,7 +629,7 @@ export function Portfolio() {
                 <div className="contact-detail-card">
                   <a href={OWNER.phoneHref} className="contact-detail-main" title={OWNER.phone}>
                     <Phone aria-hidden="true" />
-                    <span className="contact-detail-text"><small>Phone</small><strong>{OWNER.phone}</strong></span>
+                    <span className="contact-detail-text"><small>{t.contact.phoneLabel}</small><strong>{OWNER.phone}</strong></span>
                   </a>
                   <button
                     type="button"
@@ -641,11 +643,11 @@ export function Portfolio() {
                 </div>
                 <div>
                   <MapPin aria-hidden="true" />
-                  <span className="contact-detail-text"><small>Location</small><strong>{OWNER.location}</strong></span>
+                  <span className="contact-detail-text"><small>{t.contact.locationLabel}</small><strong>{OWNER.location}</strong></span>
                 </div>
               </div>
               <div className="social-row">
-                <span>Connect with me</span>
+                <span>{t.contact.connectWith}</span>
                 {socialLinks.map((link) => (
                   <a href={link.href} target="_blank" rel="noopener noreferrer" key={link.label}>
                     {link.label}<ArrowUpRight aria-hidden="true" />
@@ -660,12 +662,12 @@ export function Portfolio() {
         <section className="availability-band">
           <div className="wrap availability-inner reveal">
             <div>
-              <span className="availability-label"><i />Available for freelance projects</span>
-              <h2>Have an idea?<br /><span>Let&apos;s turn it into reality.</span></h2>
-              <p>Full-Stack Development · Web Applications · Mobile Applications · API Development</p>
+              <span className="availability-label"><i />{t.availability.label}</span>
+              <h2>{t.availability.titleA}<br /><span>{t.availability.titleB}</span></h2>
+              <p>{t.availability.services}</p>
             </div>
             <a className="availability-cta" href={OWNER.upwork} target="_blank" rel="noopener noreferrer">
-              Hire me on Upwork <ArrowUpRight aria-hidden="true" />
+              {t.availability.cta} <ArrowUpRight aria-hidden="true" />
             </a>
           </div>
         </section>
@@ -674,9 +676,9 @@ export function Portfolio() {
       <footer className="site-footer">
         <div className="wrap footer-inner">
           <a className="logo" href="#home">MA<span>.</span></a>
-          <span>Full-Stack Development · Web &amp; Mobile Applications</span>
-          <span>© 2026 Mohamed Amine Nasfi. All rights reserved.</span>
-          <a href="#home" aria-label="Back to top">Back to top ↑</a>
+          <span>{t.footer.tagline}</span>
+          <span>{t.footer.rights}</span>
+          <a href="#home" aria-label={t.footer.backTop}>{t.footer.backTop} ↑</a>
         </div>
       </footer>
     </>
